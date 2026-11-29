@@ -1211,7 +1211,7 @@ chipsBauen(); zeigen();
   const profBefehl=c=>profAnfrage("__cmd__ # "+c);
   function slotHtml(art,x,i){const sel=pwahl&&pwahl.art===art&&pwahl.platz===i+1;return '<button type="button" class="pf-slot'+(x?"":" leer")+(sel?" sel":"")+'" data-art="'+art+'" data-pl="'+(i+1)+'" aria-label="'+(x?esc(x.name):"freier Platz")+'">'+(x?'<span class="e">'+x.e+'</span><span>'+esc(x.name)+'</span>':'<span class="e">＋</span>')+'</button>'}
   function profZeige(){
-    if(!pd){pfBody.innerHTML='<p class="pf-leer">'+esc(pmeld||"Profil wird geladen …")+'</p>';return}
+    if(!pd){pfBody.innerHTML='<p class="pf-leer">'+esc(pmeld||"Profil wird geladen …")+'</p>'+(pmeld&&!pbusy?'<button type="button" class="pf-btn" id="pfNeu2">Nochmal versuchen</button>':"");return}
     const d=pd,von=d.xpStart,bis=d.xpNaechst,proz=Math.max(0,Math.min(100,Math.round((d.xp-von)/Math.max(1,bis-von)*100)));
     const z=(a,b)=>'<div class="pf-z"><span>'+a+'</span><span>'+b+'</span></div>';
     let wahl="";
