@@ -242,7 +242,7 @@ html.updOffen header{margin-top:calc(58px)}
 .pf-r.an .pf-ri{border-color:var(--accent)}.pf-r.pfzu .pf-ri{opacity:.55}
 .pf-rt{flex:1;min-width:0}.pf-rt b{display:block;font-size:14px}.pf-rt b i{font-style:normal;font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle}.pf-rt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .pf-r .pf-pz{flex:0 0 auto;font-size:13px;align-self:flex-end;white-space:nowrap}
-.pf-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:1}
+.pf-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .pf-sub button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:10px 4px;cursor:pointer}
 .pf-sub button.an{color:var(--on);background:linear-gradient(135deg,var(--accent),var(--mid));border-color:transparent}
 .pf-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1243,7 +1243,7 @@ chipsBauen(); zeigen();
   function uebersichtHtml(d){
     const f=d.finanzen||{},von=d.xpStart,bis=d.xpNaechst,proz=Math.max(0,Math.min(100,Math.round((d.xp-von)/Math.max(1,bis-von)*100)));
     const inv=d.inventar||{},tiere=inv.tiere||[];
-    const segs=[["Bargeld",f.bargeld,"#36e0ff"],["Bank",(f.haupt||0)+(f.spar||0)+(f.karten||0),"#5b8cff"],["Immobilien",d.immobilien,"#7a5cff"],["Luxus",d.luxus,"#e86cff"],["Aktien",f.aktien,"#ffb347"]].filter(x=>x[1]>0);
+    const segs=[["Bargeld",f.bargeld,"#36e0ff"],["Bank",(f.haupt||0)+(f.spar||0)+(f.karten||0),"#5b8cff"],["Immobilien",d.immobilien,"#7a5cff"],["Luxus",d.luxus,"#e86cff"],["Haustiere",f.tiere,"#4ade80"],["Aktien",f.aktien,"#ffb347"],["Einnahmen",f.wartend,"#94a3b8"]].filter(x=>x[1]>0);
     const sum=segs.reduce((a,x)=>a+x[1],0)||1;
     const fuell=f.ertragMax?Math.min(100,Math.round((f.wartend||0)/f.ertragMax*100)):0;
     const warn=[];
