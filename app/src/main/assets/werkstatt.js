@@ -18,6 +18,7 @@
     if (/pullmann/.test(n)) return "suv";
     if (/rentier/.test(n)) return "sport";
     if (/schlitten/.test(n)) return "hyper";
+    if (/bolid[eo]/.test(n)) return "proto";
     if (/pokal/.test(n)) return "super";
     return KLASSEN[car.klasse] || "sedan";
   }
@@ -89,7 +90,7 @@
     var farbeId = v.farbe || wahl("farbe") || car.std;
     var finish = v.lack != null ? v.lack : (pv("farbe") != null ? pv("farbe") : wahl("lack"));
     var s = {
-      arch: archVon(car), variant: variantVon(car), farbe: (kat.farben[farbeId] || kat.farben[car.std] || { h: "#888888" }).h, lack: Math.max(0, finish | 0),
+      arch: archVon(car), variant: variantVon(car), horse: /veyran|chiran|bolid/i.test(String(car.name || "")), wing0: /jessko/i.test(String(car.name || "")) ? 3 : 0, farbe: (kat.farben[farbeId] || kat.farben[car.std] || { h: "#888888" }).h, lack: Math.max(0, finish | 0),
       felgen: pv("felgen") != null ? pv("felgen") : wahl("felgen") | 0, spoiler: pv("spoiler") != null ? pv("spoiler") : wahl("spoiler") | 0,
       bodykit: pv("bodykit") != null ? pv("bodykit") : t.bodykit | 0, auspuff: pv("auspuff") != null ? pv("auspuff") : t.auspuff | 0,
       fahrwerk: pv("fahrwerk") != null ? pv("fahrwerk") : t.fahrwerk | 0, motor: pv("motor") != null ? pv("motor") : t.motor | 0, neon: ""

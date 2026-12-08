@@ -59,12 +59,35 @@
     var P = { rTop: 0.22, rBot: 0.1, crown: 0.1, tumble: 0.05, capR: 0.22, kBlend: 0.1, gap: 0.06, inset: 0.035, skirt: 0.16, kArch: 0.09, wideD: 0.07, aspekt: 0.5 };
     for (var k in o) P[k] = o[k];
     P.cab = P.cab || null;
+    if (!P.fix) { // schärfere Kanten: weniger weiche Rundungen als im ersten Entwurf
+      P.rTop *= 0.74; P.capR *= 0.78; P.kBlend *= 0.8;
+      if (P.cab) { P.cab = cab(P.cab); P.cab.k *= 0.62; }
+    }
+    if (P.ridge === undefined) P.ridge = 0.016;
     return P;
   }
   var CAB = { k: 0.11, crown: 0.12, wrap: 0.18, wrapR: 0.1, wA: 0.075, wC: 0.085, wRoof: 0.055, wBase: 0.03 };
   function cab(o) { var c = {}, k; for (k in CAB) c[k] = CAB[k]; for (k in o) c[k] = o[k]; return c; }
 
   var TYPEN = {
+    proto: typ({ aspekt: 0.3, gap: 0.05,
+      rTop: 0.1, rBot: 0.06, capR: 0.1, kBlend: 0.07, crown: 0.06, tumble: 0.05, kArch: 0.13, fix: true, ridge: 0.012,
+      L: 4.75, W: 2.0, H: 1.16, R: 0.355, Rr: 0.37, tw: 0.3, twr: 0.36, xf: 1.42, xr: -1.38, skirt: 0.14,
+      top: [[-2.375, 0.72], [-2.25, 0.82], [-1.9, 0.88], [-1.3, 0.88], [-0.7, 0.82], [-0.1, 0.74], [0.5, 0.68], [1.0, 0.64], [1.6, 0.56], [2.0, 0.45], [2.375, 0.3]],
+      bot: [[-2.375, 0.3], [-2.1, 0.2], [-1.6, 0.13], [1.7, 0.13], [2.1, 0.12], [2.375, 0.14]],
+      plan: [[-2.375, 0.72], [-2.1, 0.88], [-1.38, 0.99], [-0.5, 0.9], [0.4, 0.87], [1.42, 0.985], [1.95, 0.9], [2.375, 0.7]],
+      cab: cab({ k: 0.07, wBase: 0.04, wx0: 0.72, wy0: 0.64, wx1: 0.0, wy1: 0.98, rx1: -0.8, ry1: 0.97, rx0: -1.35, ry0: 0.86, by: 0.64, hwB: 0.64, hwR: 0.46, roof: 0.98, wrap: 0.3 }),
+      fenders: [[1.4, 0.58, 0.74, 0.34, 0.3, 0.3], [-1.38, 0.58, 0.7, 0.35, 0.35, 0.33]],
+      intakes: [{ t: "s", cx: -0.72, cy: 0.46, hx: 0.3, hy: 0.15, hz: 0.12, r: 0.06, sh: 0.7 }, { t: "f", cy: 0.28, hx: 0.5, hy: 0.09, hz: 0.14, r: 0.04 },
+        ],
+      vent: { cx: 1.05, cz: 0.5, hx: 0.42, hz: 0.07, rot: -0.55, r: 0.03 },
+      scoop: { cx: -0.3, cy: 1.04, hx: 0.3, hy: 0.1, hz: 0.14, r: 0.07 },
+      fin: { x0: -0.5, x1: -2.15, y0: 0.99, y1: 1.04, th: 0.016, yb: 0.6 },
+      door: { x0: -0.4, x1: 0.55, y0: 0.24, y1: 0.78, r: 0.07 }, hood: { x0: 0.8, x1: 2.2, hz: 0.7, r: 0.08 },
+      lampF: { cz: 0.62, cy: 0.5, hx: 0.19, hy: 0.011, rot: 1.05, r: 0.008, x: true }, lampR: { cz: 0.62, cy: 0.74, hx: 0.34, hy: 0.04, rot: 0.05, r: 0.03 },
+      mirror: { x: 0.9, y: 0.68, z: 0.95 }, wingX: -2.08, grill: { cy: 0.3, hx: 0.5, hy: 0.1 }, stockWing: true, nogrille: true, nogriff: true, horse: { cy: 0.235, w: 0.15, h: 0.12 },
+      serie: { n: 10, form: "d", m: 0x16171b, met: 0.8, rau: 0.3, lip: 0x1b1c20, hw: 0.03, twin: 0.1, center: true }
+    }),
     hyper: typ({ aspekt: 0.32, gap: 0.055,
       rTop: 0.19, capR: 0.17, kBlend: 0.09, crown: 0.09,
       L: 4.6, W: 2.04, H: 1.2, R: 0.345, Rr: 0.355, tw: 0.285, twr: 0.335, xf: 1.4, xr: -1.34,
@@ -171,6 +194,20 @@
     })
   };
 
+  (function () {
+    var q = {}, k, pr = TYPEN.proto;
+    for (k in pr) q[k] = pr[k];
+    q.H = 1.08; q.scoop = null; q.fin = null; q.stockWing = false; q.aspekt = 0.32;
+    q.top = [[-2.375, 0.7], [-2.25, 0.78], [-1.9, 0.83], [-1.3, 0.84], [-0.7, 0.79], [-0.1, 0.72], [0.5, 0.67], [1.0, 0.63], [1.6, 0.55], [2.0, 0.44], [2.375, 0.3]];
+    q.cab = cab({ k: 0.05, wBase: 0.04, wx0: 0.78, wy0: 0.64, wx1: 0.02, wy1: 1.04, rx1: -0.85, ry1: 1.02, rx0: -1.5, ry0: 0.86, by: 0.64, hwB: 0.7, hwR: 0.52, roof: 1.04, wrap: 0.3 });
+    q.lampF = { cz: 0.64, cy: 0.5, hx: 0.3, hy: 0.04, rot: -0.3, r: 0.03 };
+    q.wingX = -2.0; q.nogriff = true; q.nogrille = false; q.horse = null;
+    TYPEN.hyper = q; TYPEN.proto.rearDark = 0.4; q.rearDark = 0.4;
+    var sv = TYPEN.super, sp = TYPEN.sport; sv.rearDark = 0.36; sp.rearDark = 0.3;
+    sv.vent = { cx: 1.0, cz: 0.46, hx: 0.36, hz: 0.06, rot: -0.4, r: 0.025 };
+    sp.vent = { cx: 0.95, cz: 0.46, hx: 0.34, hz: 0.06, rot: -0.35, r: 0.025 };
+  })();
+
   /* ---------- Das Formfeld ---------- */
   function feldBauen(P) {
     var hl = P.L / 2, hwM = P.W / 2, X0 = -hl - 0.5, X1 = hl + 0.5, cb = P.cab, i;
@@ -178,7 +215,7 @@
     var hwBase = lut(P.plan.map(function (q) { return [q[0], q[1] * hwM]; }), X0, X1);
     var wide = P.wide ? P.wideD : 0;
     function hwf(x) { if (!wide) return hwBase(x); var a = (x - P.xf) / 0.75, b = (x - P.xr) / 0.85; return hwBase(x) + wide * Math.max(Math.exp(-a * a), Math.exp(-b * b)); }
-    var rTop = P.rTop, rBot = P.rBot, crown = P.crown, tumble = P.tumble, capR = P.capR, kArch = P.kArch;
+    var rTop = P.rTop, rBot = P.rBot, crown = P.crown, tumble = P.tumble, capR = P.capR, kArch = P.kArch, ridge = P.ridge || 0;
     var fen = P.fenders || [], nf = fen.length, ins = P.intakes || [], ni = ins.length;
     // Räder
     var wheels = [{ x: P.xf, R: P.R, tw: P.tw }, { x: P.xr, R: P.Rr, tw: P.twr }];
@@ -194,6 +231,7 @@
       var az = z < 0 ? -z : z, t = yTop(x), b = yBot(x), hw = hwf(x);
       var hh = (t - b) * 0.5; if (hh < 0.03) hh = 0.03;
       var yc = (t + b) * 0.5, k = clamp((y - b) / (2 * hh), 0, 1), hwy = hw - tumble * k;
+      if (ridge) { var rq = (y - (b + 0.58 * (t - b))) / 0.04, rwx = clamp((x - (P.xr + 0.3)) / 0.25, 0, 1) * clamp(((P.xf - 0.3) - x) / 0.25, 0, 1); hwy += ridge * rwx * Math.exp(-rq * rq); }
       var top = y > yc, yy = top ? y + crown * az * az : y, r = top ? rTop : rBot, rm = hh * 0.92;
       if (r > rm) r = rm; if (r > hwy * 0.6) r = hwy * 0.6;
       var qx = az - (hwy - r), qy = (yy > yc ? yy - yc : yc - yy) - (hh - r), ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0, mq = qx > qy ? qx : qy;
@@ -209,11 +247,14 @@
       }
       for (i = 0; i < ni; i++) {
         var I = ins[i], c;
-        if (I.t === "s") c = box3(x - I.cx, y - I.cy, az - hwf(I.cx), I.hx, I.hy, I.hz, I.r);
+        if (I.t === "s") c = box3(x - I.cx - (I.sh || 0) * (y - I.cy), y - I.cy, az - hwf(I.cx), I.hx, I.hy, I.hz, I.r);
+        else if (I.t === "t") { var cr = Math.cos(I.rot || 0), sr = Math.sin(I.rot || 0), tx = x - I.cx, tz = az - I.cz; c = box3(cr * tx + sr * tz, y - I.cy, -sr * tx + cr * tz, I.hx, I.hy, I.hz, I.r); }
         else if (I.t === "f") c = box3(x - hl, y - I.cy, az, I.hz, I.hy, I.hx, I.r);
         else c = box3(x + hl, y - I.cy, az, I.hz, I.hy, I.hx, I.r);
         d = smax(d, -c, 0.03);
       }
+      if (P.scoop) { var Sc = P.scoop; d = smin(d, box3(x - Sc.cx, y - Sc.cy, az, Sc.hx, Sc.hy, Sc.hz, Sc.r), 0.05); d = smax(d, -box3(x - (Sc.cx + Sc.hx), y - (Sc.cy - Sc.hy * 0.05), az, 0.07, Sc.hy * 0.6, Sc.hz * 0.74, 0.02), 0.012); }
+      if (P.fin) { var Fi = P.fin, yf = Fi.y0 + (Fi.y1 - Fi.y0) * (x - Fi.x0) / (Fi.x1 - Fi.x0), df = smax(smax(az - Fi.th, y - yf, 0.012), smax(Fi.x0 - x, x - Fi.x1, 0.02), 0.01); df = smax(df, Fi.yb - y, 0.01); d = smin(d, df, 0.035); }
       for (i = 0; i < 2; i++) { var W = wheels[i], dx = x - W.x, dy = y - W.R, dcyl = sqrt(dx * dx + dy * dy) - W.Ra, din = W.zin - az; d = smax(d, -(dcyl > din ? dcyl : din), kArch); }
       return d;
     }
@@ -236,11 +277,14 @@
       for (j = 0; j < 2; j++) { var W = wheels[j], dx = x - W.x, dy = y - W.R, r = sqrt(dx * dx + dy * dy); dk = max(dk, min(0.014 - (r - W.Ra), az - (W.zin - 0.03))); }
       for (j = 0; j < ni; j++) {
         var I = ins[j];
-        if (I.t === "s") dk = max(dk, min(rr(x - I.cx, y - I.cy, I.hx + 0.01, I.hy + 0.01, I.r), az - (hwf(I.cx) - 0.3)));
+        if (I.t === "s") dk = max(dk, min(rr(x - I.cx - (I.sh || 0) * (y - I.cy), y - I.cy, I.hx + 0.01, I.hy + 0.01, I.r), az - (hwf(I.cx) - 0.3)));
+        else if (I.t === "t") { var cr2 = Math.cos(I.rot || 0), sr2 = Math.sin(I.rot || 0), tx2 = x - I.cx, tz2 = az - I.cz; dk = max(dk, min(rr(cr2 * tx2 + sr2 * tz2, -sr2 * tx2 + cr2 * tz2, I.hx + 0.004, I.hz + 0.004, I.r), y - (I.cy - 0.1))); }
         else if (I.t === "f") dk = max(dk, min(rr(az, y - I.cy, I.hx + 0.01, I.hy + 0.01, I.r), x - (hl - 0.7)));
         else dk = max(dk, min(rr(az, y - I.cy, I.hx + 0.01, I.hy + 0.01, I.r), -x - (hl - 0.7)));
       }
       if (gr) dk = max(dk, min(rr(az, y - gr.cy, gr.hx, gr.hy, 0.04), x - (hl - 0.7)));
+      if (P.rearDark) dk = max(dk, min(P.rearDark - y, -x - (hl - 0.42)));
+      if (P.scoop) { var Sc2 = P.scoop; dk = max(dk, min(rr(az, y - (Sc2.cy - Sc2.hy * 0.05), Sc2.hz * 0.74, Sc2.hy * 0.6, 0.02), x - (Sc2.cx + Sc2.hx - 0.09))); }
       var ds = door ? rr(x - (door.x0 + door.x1) / 2, y - (door.y0 + door.y1) / 2, (door.x1 - door.x0) / 2, (door.y1 - door.y0) / 2, door.r) : 1;
       var dh = hood ? rr(x - (hood.x0 + hood.x1) / 2, az, (hood.x1 - hood.x0) / 2, hood.hz, hood.r) : 1;
       var lens = -1, led = -1, lensR = -1;
@@ -350,8 +394,10 @@
     if (E) { // Lampen und Radkästen werden im Shader pixelgenau gezeichnet (Zahlen kommen aus dem Typ)
       var W = E.F.wheels, lf = E.P.lampF || { cz: 0, cy: 0, hx: 0, hy: 0, rot: 0, r: 0 }, lr = E.P.lampR || { cz: 0, cy: 0, hx: 0, hy: 0, rot: 0, r: 0 }, g8 = E.F.hl - 0.8;
       U.uW0 = { value: new T.Vector4(W[0].x, W[0].R, W[0].Ra, W[0].zin) }; U.uW1 = { value: new T.Vector4(W[1].x, W[1].R, W[1].Ra, W[1].zin) };
-      U.uLF = { value: new T.Vector4(lf.cz, lf.cy, lf.hx, lf.hy) }; U.uLF2 = { value: new T.Vector4(lf.rot, lf.r, g8, 0) };
+      U.uLF = { value: new T.Vector4(lf.cz, lf.cy, lf.hx, lf.hy) }; U.uLF2 = { value: new T.Vector4(lf.rot, lf.r, g8, lf.x ? 1 : 0) };
       U.uLR = { value: new T.Vector4(lr.cz, lr.cy, lr.hx, lr.hy) }; U.uLR2 = { value: new T.Vector4(lr.rot, lr.r, g8, 0) };
+      var gq = E.P.grill, hsq = E.P.horse || (opt.horse ? { cy: 0.28, w: 0.15, h: 0.12 } : null); U.uGR = { value: gq && !E.P.nogrille ? new T.Vector4(gq.cy, gq.hx, gq.hy, 1) : new T.Vector4(0, 0, 0, 0) }; U.uHS = { value: hsq ? new T.Vector4(hsq.cy, hsq.w, hsq.h, 1) : new T.Vector4(0, 0, 0, 0) };
+      var vt = E.P.vent; U.uV0 = { value: vt ? new T.Vector4(vt.cx, vt.cz, vt.hx, vt.hz) : new T.Vector4(0, 0, 0, 0) }; U.uV1 = { value: new T.Vector4(vt ? vt.rot : 0, vt ? vt.r : 0, vt ? 1 : 0, 0) };
     }
     m.onBeforeCompile = function (sh) {
       var k; for (k in U) sh.uniforms[k] = U[k];
@@ -359,7 +405,7 @@
         .replace("#include <common>", "#include <common>\nattribute vec4 aM0; attribute vec4 aM1; varying vec4 vM0; varying vec4 vM1; varying vec3 vNl; varying vec3 vPl;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvM0 = aM0; vM1 = aM1; vNl = normal; vPl = position;");
       sh.fragmentShader = sh.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec4 vM0; varying vec4 vM1; varying vec3 vNl; varying vec3 vPl;\nuniform float uCH; uniform vec4 uW0; uniform vec4 uW1; uniform vec4 uLF; uniform vec4 uLF2; uniform vec4 uLR; uniform vec4 uLR2;\n" +
+        .replace("#include <common>", "#include <common>\nvarying vec4 vM0; varying vec4 vM1; varying vec3 vNl; varying vec3 vPl;\nuniform float uCH; uniform vec4 uW0; uniform vec4 uW1; uniform vec4 uLF; uniform vec4 uLF2; uniform vec4 uLR; uniform vec4 uLR2; uniform vec4 uV0; uniform vec4 uV1; uniform vec4 uGR; uniform vec4 uHS;\n" +
           "float aa(float v){ float w = max(fwidth(v), 1e-5); return clamp(v / w + 0.5, 0.0, 1.0); }\n" +
           "float rrG(vec2 p, vec2 h, float r){ vec2 q = abs(p) - (h - r); return -(length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r); }\n" +
           "float radD(vec4 w){ vec2 d = vec2(vPl.x - w.x, vPl.y - w.y); return min(0.014 - (length(d) - w.z), abs(vPl.z) - (w.w - 0.03)); }\n" +
@@ -375,18 +421,32 @@
           "float gLV = aa(min(rrG(qF, uLF.zw, uLF2.y), vPl.x - uLF2.z)) * smoothstep(0.1, 0.4, vNl.x);\n" +
           "float gLed = aa(min(rrG(vec2(qF.x, qF.y + uLF.w * 0.2), vec2(uLF.z * 0.9, uLF.w * 0.3), uLF2.y * 0.5), vPl.x - uLF2.z)) * smoothstep(0.1, 0.4, vNl.x);\n" +
           "float gLH = aa(min(rrG(qR, uLR.zw, uLR2.y), -vPl.x - uLR2.z)) * smoothstep(0.1, 0.4, -vNl.x);\n" +
+          "if (uLF2.w > 0.5) { vec2 qX = lampQ(uLF, vec4(-uLF2.x, uLF2.y, uLF2.z, 0.0)); float gX = aa(min(rrG(qX, vec2(uLF.z * 0.7, uLF.w), uLF2.y), vPl.x - uLF2.z)) * smoothstep(0.1, 0.4, vNl.x); gLV = max(gLV, gX); gLed = max(gLed, gX); }\n" +
+          "float xm = step(0.5, uLF2.w); gLed *= xm; float fr = smoothstep(0.1, 0.4, vNl.x);\n" +
+          "float gDrl = (1.0 - xm) * aa(min(rrG(vec2(qF.x, qF.y - uLF.w * 0.6), vec2(uLF.z * 0.9, uLF.w * 0.14), uLF2.y * 0.3), vPl.x - uLF2.z)) * fr;\n" +
+          "float lp = length(vec2(qF.x + uLF.z * 0.32, qF.y + uLF.w * 0.12)); float gPrj = (1.0 - xm) * aa(min(0.011 - abs(lp - uLF.w * 0.42), vPl.x - uLF2.z)) * fr; float gPrC = (1.0 - xm) * aa(min(uLF.w * 0.16 - lp, vPl.x - uLF2.z)) * fr;\n" +
+          "float gRim = (1.0 - xm) * clamp(aa(min(rrG(qF, uLF.zw + 0.012, uLF2.y + 0.012), vPl.x - uLF2.z)) * fr - gLV, 0.0, 1.0);\n" +
+          "float gGr = 0.0, gGrS = 0.0, gGrF = 0.0, gHsF = 0.0, gHsI = 0.0;\n" +
+          "if (uGR.w > 0.5) { vec2 pg = vec2(abs(vPl.z), vPl.y - uGR.x); float fg = smoothstep(0.3, 0.6, vNl.x) * step(uLF2.z + 0.3, vPl.x); gGr = aa(rrG(pg, uGR.yz, 0.035)) * fg; gGrF = clamp(aa(rrG(pg, uGR.yz + 0.014, 0.045)) * fg - gGr, 0.0, 1.0); gGrS = smoothstep(0.28, 0.42, abs(fract(pg.y * 34.0) - 0.5)); }\n" +
+          "if (uHS.w > 0.5) { vec2 ph = vec2(abs(vPl.z), vPl.y - uHS.x); float fh = smoothstep(0.3, 0.6, vNl.x) * step(uLF2.z + 0.3, vPl.x); float oh = rrG(ph, uHS.yz, min(uHS.y, uHS.z) * 0.95); gHsI = aa(oh) * fh; gHsF = aa(0.011 - abs(oh)) * step(-uHS.z * 0.45, ph.y) * fh; }\n" +
           "float gWeb = abs(mod(floor(vPl.x * 70.0) + floor(vPl.z * 70.0), 2.0) - 1.0) * 0.5 + 0.5;\n" +
           "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.018, 0.019, 0.022) * gWeb, gHFl);\n" +
           "diffuseColor.rgb *= 1.0 - 0.8 * clamp(gTuer + gHaube, 0.0, 1.0);\n" +
           "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.008, 0.011, 0.018), gGlas);\n" +
+          "float gVent = 0.0; float gSlat = 0.0; if (uV1.z > 0.5) { vec2 pv = vec2(vPl.x - uV0.x, abs(vPl.z) - uV0.y); float cv = cos(uV1.x), sv = sin(uV1.x); vec2 qv = vec2(cv * pv.x + sv * pv.y, -sv * pv.x + cv * pv.y); gVent = aa(rrG(qv, uV0.zw, uV1.y)) * smoothstep(0.55, 0.85, vNl.y); gSlat = smoothstep(0.25, 0.55, abs(fract(qv.x * 16.0) - 0.5)); }\n" +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012) + vec3(0.03) * gSlat, gVent);\n" +
           "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), max(gRand, gDunkel));\n" +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.01) + vec3(0.30) * gGrS, gGr);\n" +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.64, 0.68), max(gGrF, max(gHsF, gRim)));\n" +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), gHsI * (1.0 - gHsF));\n" +
           "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.025, 0.03, 0.04), gLV);\n" +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.7, 0.72, 0.76), gPrj);\n" +
           "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.002, 0.004), gLH);")
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.09, gGlas); roughnessFactor = mix(roughnessFactor, 0.6, max(gRand, gDunkel)); roughnessFactor = mix(roughnessFactor, 0.32, gHFl);")
-        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, gGlas); metalnessFactor = mix(metalnessFactor, 0.0, max(gRand, gDunkel)); metalnessFactor = mix(metalnessFactor, 0.3, gHFl);")
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.09, gGlas); roughnessFactor = mix(roughnessFactor, 0.6, max(gRand, gDunkel)); roughnessFactor = mix(roughnessFactor, 0.32, gHFl); roughnessFactor = mix(roughnessFactor, 0.16, max(gGrF, max(gHsF, gRim)));")
+        .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.0, gGlas); metalnessFactor = mix(metalnessFactor, 0.0, max(gRand, gDunkel)); metalnessFactor = mix(metalnessFactor, 0.3, gHFl); metalnessFactor = mix(metalnessFactor, 1.0, max(gGrF, max(gHsF, gRim))); metalnessFactor = mix(metalnessFactor, 0.85, gGr * gGrS);")
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - 0.92 * gGlas;\n#endif")
         .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= 1.0 - 0.78 * gGlas;")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.96, 0.9) * gLed * 4.0 + vec3(0.7, 0.85, 1.0) * gLV * 0.25 + vec3(0.9, 0.006, 0.004) * gLH * 1.1;");
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.96, 0.9) * (gLed * 4.0 + gDrl * 3.2 + gPrC * 1.6) + vec3(0.7, 0.85, 1.0) * gLV * 0.25 + vec3(0.9, 0.006, 0.004) * gLH * 1.1;");
     };
     return m;
   }
@@ -510,14 +570,14 @@
     { n: 7, form: "s", m: 0xdcae33, met: 1, rau: 0.14, lip: 0xdcae33 }     // Carbon-Gold
   ];
   var SERIE = [
-    { n: 5, form: "s", m: 0x9aa0aa, met: 0.9, rau: 0.3, lip: 0xaeb4bc },
-    { n: 6, form: "y", m: 0x8d939d, met: 0.9, rau: 0.3, lip: 0xa2a8b0 },
-    { n: 9, form: "d", m: 0xa2a8b2, met: 0.9, rau: 0.32, lip: 0xb4bac2 }
+    { n: 5, form: "d", hw: 0.075, twin: 0.12, m: 0xb4b9c1, met: 0.95, rau: 0.22, lip: 0xc8cdd5 },
+    { n: 5, form: "y", m: 0x8d939d, met: 0.9, rau: 0.28, lip: 0xa6acb4 },
+    { n: 8, form: "d", hw: 0.05, twin: 0.07, m: 0x4a4f58, met: 0.9, rau: 0.26, lip: 0x9ea4ac }
   ];
-  function speiche(form, rh, rr, n) {
+  function speiche(form, rh, rr, n, hwo) {
     var s = new T.Shape(), hw1 = Math.min(0.26, 1.05 / n) * rr, hw0 = hw1 * 0.62;
     if (form === "b") { hw1 = Math.min(0.26, 1.2 / n) * rr; hw0 = hw1 * 0.5; }
-    if (form === "d") { hw1 = 0.05 * rr; hw0 = 0.046 * rr; }
+    if (form === "d") { hw1 = (hwo || 0.05) * rr; hw0 = hw1 * 0.92; }
     if (form === "y") {
       var hwS = 0.07 * rr, py = 0.97 * rr * Math.sin(PI / n * 0.5), hwP = 0.062 * rr;
       s.moveTo(rh, -0.09 * rr); s.lineTo(0.5 * rr, -hwS); s.lineTo(0.97 * rr, -py - hwP); s.lineTo(0.97 * rr, -py + hwP); s.lineTo(0.7 * rr, -0.014 * rr);
@@ -543,7 +603,7 @@
   var TIRE_MAT = null;
   function radBauen(P, w, st, variant, arch) { // Rad um die z-Achse (Außenseite = +z), Mittelpunkt = Ursprung
     var R = w.R, tw = w.tw + (P.wide ? 0.03 : 0), rr = R - tw * P.aspekt, zf = tw / 2 - 0.035, dish = 0.045 + (arch === "suv" ? 0.01 : 0.0);
-    var S = st > 0 ? STIL[st] : SERIE[variant % 3], g = new T.Group(), sport = arch === "super" || arch === "hyper" || arch === "sport", i, k;
+    var S = st > 0 ? STIL[st] : (P.serie || SERIE[variant % 3]), g = new T.Group(), sport = arch === "super" || arch === "hyper" || arch === "sport", i, k;
     if (!TIRE_MAT) { TIRE_MAT = new T.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.86, metalness: 0 }); TIRE_MAT.userData.keep = true; }
     // Reifen: Profil mit Wölbung der Flanke und Rillen im Laufstreifen
     var pr = [], sw = R - rr, h2 = tw / 2;
@@ -556,16 +616,20 @@
     g.add(new T.Mesh(tg, TIRE_MAT));
     // Felge: Speichen, Lippe, Nabe
     var fm = new T.MeshStandardMaterial({ color: S.m, metalness: S.met, roughness: S.rau, envMapIntensity: 1.3 }), parts = [], rh = rr * 0.2;
-    var shp = speiche(S.form, rh, rr, S.n), eg = new T.ExtrudeGeometry(shp, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0035, bevelSegments: 1, curveSegments: 1 });
+    var shp = speiche(S.form, rh, rr, S.n, S.hw), eg = new T.ExtrudeGeometry(shp, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0035, bevelSegments: 1, curveSegments: 1 });
     var ep = eg.attributes.position, hubR = rh;
     for (i = 0; i < ep.count; i++) { var ex = ep.getX(i), ey = ep.getY(i), er = sqrt(ex * ex + ey * ey), tt = clamp((er - hubR) / (rr * 0.97 - hubR), 0, 1); ep.setZ(i, ep.getZ(i) + zf - dish * Math.pow(1 - tt, 1.6) - 0.02); }
     eg.computeVertexNormals();
-    for (k = 0; k < S.n; k++) { var m4 = new T.Matrix4().makeRotationZ(k / S.n * PI * 2 + 0.2); parts.push(geoTeil(eg, m4)); }
+    for (k = 0; k < S.n; k++) {
+      if (S.twin) { [-1, 1].forEach(function (sg) { parts.push(geoTeil(eg, new T.Matrix4().makeRotationZ(k / S.n * PI * 2 + 0.2 + sg * S.twin))); }); }
+      else parts.push(geoTeil(eg, new T.Matrix4().makeRotationZ(k / S.n * PI * 2 + 0.2)));
+    }
     eg.dispose();
     var lipG = new T.TorusGeometry(rr - 0.004, 0.012, 8, 56); lipG.translate(0, 0, zf + 0.002); parts.push(lipG);
     var ring2 = new T.TorusGeometry(rr * 0.6, 0.007, 6, 40); ring2.translate(0, 0, zf - dish * 0.3); if (S.form === "d") parts.push(ring2); else ring2.dispose();
     var nabe = new T.CylinderGeometry(rh * 1.05, rh * 1.15, 0.03, 24); nabe.rotateX(PI / 2); nabe.translate(0, 0, zf - dish + 0.012); parts.push(nabe);
-    if (S.form !== "s" && S.form !== "d" || st === 0) {
+    if (S.center) { var cn = new T.CylinderGeometry(rh * 0.95, rh * 0.95, 0.034, 6); cn.rotateX(PI / 2); cn.translate(0, 0, zf - dish + 0.03); parts.push(cn); }
+    else if (S.form !== "s" && S.form !== "d" || st === 0) {
       for (k = 0; k < 5; k++) { var a5 = k / 5 * PI * 2, sch = new T.CylinderGeometry(0.011, 0.011, 0.02, 8); sch.rotateX(PI / 2); sch.translate(Math.cos(a5) * rh * 1.5, Math.sin(a5) * rh * 1.5, zf - dish + 0.02); parts.push(sch); }
     }
     g.add(new T.Mesh(verschmelze(parts), fm));
@@ -686,10 +750,22 @@
     var m = P.mirror; if (!m) return;
     [1, -1].forEach(function (sg) {
       var zw = F.wandZ(m.x, m.y - 0.09), gr = new T.Group();
-      var h = new T.Mesh(new T.SphereGeometry(1, 18, 12), lack); h.scale.set(0.085, 0.05, 0.075); h.position.set(0, 0, 0.0); gr.add(h);
+      var h = new T.Mesh(new T.SphereGeometry(1, 18, 12), lack); h.scale.set(0.115, 0.068, 0.095); h.position.set(0, 0, 0.0); gr.add(h);
       var fl = new T.Mesh(new T.CircleGeometry(1, 20), dunkel); fl.scale.set(0.06, 0.036, 1); fl.position.set(-0.0, 0.0, 0.0); fl.rotation.y = PI + 0.12; fl.position.x = -0.074; fl.rotation.y = -PI / 2 + 0.1; gr.add(fl);
       var arm = new T.Mesh(new T.CylinderGeometry(0.012, 0.016, 0.13, 10), dunkel); arm.rotation.x = PI / 2 - 0.22; arm.position.set(0.02, -0.028, -0.075); gr.add(arm);
       gr.position.set(m.x - 0.03, m.y - 0.02, sg * (zw + 0.15)); gr.rotation.y = sg < 0 ? PI : 0; gr.rotation.y += sg * 0.0; g.add(gr);
+    });
+  }
+  function griffe(g, P, F, lack, dunkel) {
+    if (P.nogriff) return;
+    [P.door, P.door2].forEach(function (d, di) {
+      if (!d) return;
+      var x = d.x0 + (di === 0 && P.door2 ? 0.2 : 0.16), y = d.y1 - 0.16;
+      [1, -1].forEach(function (sg) {
+        var z = F.wandZ(x, y);
+        var gg = new T.Mesh(new T.BoxGeometry(0.15, 0.026, 0.02), lack); gg.position.set(x, y, sg * (z + 0.004)); g.add(gg);
+        var fugeG = new T.Mesh(new T.BoxGeometry(0.16, 0.006, 0.004), dunkel); fugeG.position.set(x, y - 0.018, sg * (z + 0.001)); g.add(fugeG);
+      });
     });
   }
   function plakette(g, F, dir, y, mat) {
@@ -715,13 +791,14 @@
     var P = E.P, F = E.F, root = new T.Group(), vis = new T.Group(), karo = new T.Group(), arch = spec.arch;
     var d = tiefe(P, spec.fahrwerk);
     karo.position.y = -d;
-    var lack = lackMaterial(spec.farbe, spec.lack, { carbonHaube: (spec.motor | 0) >= 5, E: E }), lackE = lackEinfach(spec.farbe, spec.lack), carbon = carbonMat();
+    var lack = lackMaterial(spec.farbe, spec.lack, { carbonHaube: (spec.motor | 0) >= 5, E: E, horse: !!spec.horse }), lackE = lackEinfach(spec.farbe, spec.lack), carbon = carbonMat();
     var dunkel = new T.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.55, metalness: 0.4 });
     var chrom = new T.MeshStandardMaterial({ color: 0xe8ecf2, metalness: 1, roughness: 0.08 });
     var titan = new T.MeshStandardMaterial({ color: 0x7a86a0, metalness: 1, roughness: 0.22, emissive: 0x16306a, emissiveIntensity: 0.55 });
     karo.add(new T.Mesh(E.geo, lack));
     spiegelBauen(karo, P, F, lackE, dunkel);
-    spoilerBauen(karo, P, F, spec.spoiler | 0, lackE, carbon);
+    griffe(karo, P, F, lackE, dunkel);
+    spoilerBauen(karo, P, F, P.stockWing ? max(spec.spoiler | 0, 3) : max(spec.spoiler | 0, spec.wing0 | 0), lackE, carbon);
     bodykitBauen(karo, P, F, spec.bodykit | 0, carbon);
     auspuffBauen(karo, P, F, spec.auspuff | 0, chrom, titan, dunkel);
     haubeBauen(karo, P, F, spec.motor | 0, carbon, dunkel, lackE);
