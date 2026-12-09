@@ -1,6 +1,6 @@
 /* THEBot Werkstatt: 3D-Garage im Stil von LS Customs.
    Wird von index.html nachgeladen, sobald man in der Garage ein Auto antippt.
-   Das 3D-Modell baut autobau.js mit Three.js aus Formeln (kein Foto, kein fertiges Modell), je nach Klasse als Hypercar, Sportwagen, Limousine, SUV usw.
+   Das 3D-Modell baut autobau.js mit Three.js aus Formeln (kein Foto, kein fertiges Modell): jedes Modell bekommt aus Klasse, Marke und Name eine eigene Form.
    Gekauft wird über den Bot: die App schickt "-werkstatt kaufen ..." und der Bot bucht nur vom Hauptkonto ab. */
 (function () {
   "use strict";
@@ -90,7 +90,7 @@
     var farbeId = v.farbe || wahl("farbe") || car.std;
     var finish = v.lack != null ? v.lack : (pv("farbe") != null ? pv("farbe") : wahl("lack"));
     var s = {
-      arch: archVon(car), variant: variantVon(car), horse: /veyran|chiran|bolid/i.test(String(car.name || "")), wing0: /jessko/i.test(String(car.name || "")) ? 3 : 0, farbe: (kat.farben[farbeId] || kat.farben[car.std] || { h: "#888888" }).h, lack: Math.max(0, finish | 0),
+      arch: archVon(car), variant: variantVon(car), name: String(car.name || ""), klasse: String(car.klasse || ""), farbe: (kat.farben[farbeId] || kat.farben[car.std] || { h: "#888888" }).h, lack: Math.max(0, finish | 0),
       felgen: pv("felgen") != null ? pv("felgen") : wahl("felgen") | 0, spoiler: pv("spoiler") != null ? pv("spoiler") : wahl("spoiler") | 0,
       bodykit: pv("bodykit") != null ? pv("bodykit") : t.bodykit | 0, auspuff: pv("auspuff") != null ? pv("auspuff") : t.auspuff | 0,
       fahrwerk: pv("fahrwerk") != null ? pv("fahrwerk") : t.fahrwerk | 0, motor: pv("motor") != null ? pv("motor") : t.motor | 0, neon: ""
