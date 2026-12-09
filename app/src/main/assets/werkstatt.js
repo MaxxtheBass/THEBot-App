@@ -74,7 +74,7 @@
   var kurz = function (n) { n = Number(n || 0); var a = Math.abs(n); return a >= 1e9 ? (n / 1e9).toFixed(2).replace(".", ",") + " Mrd" : a >= 1e6 ? (n / 1e6).toFixed(2).replace(".", ",") + " Mio" : a >= 1e4 ? Math.round(n / 1e3) + " Tsd" : zahl(Math.round(n)); };
 
   function daten() { var d = A.daten(); return d || null; }
-  function autos() { var d = daten(); return (d && d.inventar && d.inventar.autos) || []; }
+  function autos() { if (S && S.show) return S.show.l; var d = daten(); return (d && d.inventar && d.inventar.autos) || []; }
   function auto() { var l = autos(); for (var i = 0; i < l.length; i++) if (l[i].nr === S.nr) return l[i]; return null; }
   function wk() { var d = daten(); return d && ((d.inventar && d.inventar.werkstatt) || d.werkstatt) || null; } // der Bot legt es im Inventar ab
   function katalog() { var w = wk(); return w && w.katalog; }
@@ -83,6 +83,7 @@
 
   // Optik, die gerade gezeigt wird: Spielstand, darüber lokale Änderungen (bis der Bot sie bestätigt) und darüber die Vorschau
   function spec() {
+    if (S && S.show) { var c = auto(); if (!c) return null; return { arch: archVon(c), variant: variantVon(c), name: c.name, klasse: c.klasse, farbe: c.farbe, lack: 0, felgen: 0, spoiler: 0, bodykit: 0, auspuff: 0, fahrwerk: 0, motor: 0, neon: "" }; }
     var car = auto(), kat = katalog(); if (!car || !kat) return null;
     var t = car.teile, l = car.look || {}, o = S.lokal[car.nr] || {}, v = S.vor || {};
     var pv = function (teil) { return v.teil === teil && v.stufe ? Math.max(v.stufe, t[teil] || 0) : null; }; // Vorschau einer noch nicht gekauften Stufe
@@ -193,7 +194,31 @@
     }
     f.innerHTML = h;
   }
-  function alles() { kopf(); tabs(); liste(); fuss(); }
+  function alles() { if (S && S.show) { showKopf(); return; } kopf(); tabs(); liste(); fuss(); }
+
+  /* ---------- Owner-Ansicht: alle Fahrzeuge des Katalogs ansehen (kein Kauf, kein Tuning) ---------- */
+  var SHOW_FARBEN = ["#c4161c", "#1f4fd0", "#f2f2f2", "#121212", "#b8bcc4", "#ffd400", "#1f9d4c", "#ff7a00", "#0b2a5a", "#7a2fd0"];
+  var KLASSEN = ["Alle", "Kleinwagen", "Kompaktklasse", "Mittelklasse", "Obere Mittelklasse", "Oberklasse", "Luxusklasse", "SUV", "Sportwagen", "Supersportwagen", "Hypercar"];
+  function showFiltern() {
+    var f = S.show.filter, l = S.show.alle.filter(function (c) { return f === "Alle" || c.klasse === f; });
+    S.show.l = l; if (!l.some(function (c) { return c.nr === S.nr; }) && l.length) S.nr = l[0].nr;
+  }
+  function showKopf() {
+    var car = auto(); if (!car || !root) return;
+    var l = autos(), i = l.findIndex(function (a) { return a.nr === S.nr; });
+    root.querySelector(".wk-t").innerHTML = "<b>" + esc(car.name) + "</b><small>" + esc(car.klasse) + " · " + (i + 1) + " von " + l.length + "</small>";
+    root.querySelector(".wk-bank").innerHTML = "👑 Owner<b>Alle Autos</b>";
+    root.querySelector(".wk-bonus").innerHTML = "💰 <i>" + kurz(car.preis) + " ₵</i> Neupreis";
+    root.querySelector(".wk-prev").style.visibility = l.length > 1 ? "" : "hidden"; root.querySelector(".wk-next").style.visibility = l.length > 1 ? "" : "hidden";
+    root.querySelector(".wk-tabs").innerHTML = KLASSEN.map(function (k) { var n = k === "Alle" ? S.show.alle.length : S.show.alle.filter(function (c) { return c.klasse === k; }).length; return n ? '<button type="button" data-kl="' + esc(k) + '" class="' + (S.show.filter === k ? "an" : "") + '">' + esc(k) + "<small>" + n + "</small></button>" : ""; }).join("");
+    root.querySelector(".wk-list").innerHTML = '<p class="wk-h">Owner-Ansicht</p><p style="margin:0 0 8px;font-size:14px;line-height:1.45">Hier siehst du jedes Fahrzeug aus dem Autohaus in 3D, ohne es zu besitzen. Mit ‹ und › blätterst du, oben filterst du nach Klasse. Kaufen und Tunen geht hier nicht.</p>';
+    root.querySelector(".wk-foot").innerHTML = '<div class="wk-fi"><b>' + esc(car.name) + "</b><small>" + esc(car.klasse) + "</small></div>";
+  }
+  function showroom(liste) {
+    if (offen || !liste || !liste.length) return;
+    var alle = liste.map(function (c, i) { return { nr: i + 1, id: c.name, name: c.name, klasse: c.klasse, preis: c.preis || 0, farbe: SHOW_FARBEN[(i * 7 + 3) % SHOW_FARBEN.length], teile: {}, look: {} }; });
+    oeffnen(1, { alle: alle, l: alle, filter: "Alle" });
+  }
 
   /* ---------- Befehle an den Bot ---------- */
   function senden(c, nachher) {
@@ -205,7 +230,7 @@
     })();
   }
   function wirdAktuell() { // vom App-Code aufgerufen, wenn neue Profildaten da sind
-    if (!offen || !S) return;
+    if (!offen || !S || S.show) return;
     var car = auto(); if (!car) { schliessen(false); return; }
     var w = S.warte;
     if (w && w.gesendet) { // die Antwort auf unseren Kauf ist da
@@ -233,6 +258,16 @@
   }
   function klick(e) {
     var b = e.target.closest("button"); if (!b || !root.contains(b)) return;
+    if (S.show) {
+      if (b.id === "wkZu") { schliessen(true); return; }
+      if (b.dataset.kl) { S.show.filter = b.dataset.kl; showFiltern(); alles(); zeichne(); if (buehne && buehne.auto) buehne.kamera("dreiviertel"); return; }
+      if (b.classList.contains("wk-prev") || b.classList.contains("wk-next")) {
+        var l0 = autos(), i0 = l0.findIndex(function (a) { return a.nr === S.nr; }), n0 = (i0 + (b.classList.contains("wk-next") ? 1 : l0.length - 1)) % l0.length;
+        S.nr = l0[n0].nr; alles(); zeichne(); return;
+      }
+      if (b.dataset.cam) { if (buehne && buehne.auto) buehne.kamera(b.dataset.cam); return; }
+      return;
+    }
     var car = auto(), kat = katalog(); if (!car || !kat) return;
     if (b.dataset.tab) { S.tab = b.dataset.tab; S.vor = null; tabs(); liste(); fuss(); zeichne(); var an = root.querySelector(".wk-tabs .an"); if (an && an.scrollIntoView) an.scrollIntoView({ inline: "center", block: "nearest" }); return; }
     if (b.id === "wkZu") { schliessen(true); return; }
@@ -265,13 +300,13 @@
     }
   }
 
-  function oeffnen(nr) {
+  function oeffnen(nr, show) {
     if (offen) return;
-    if (!wk()) { A.hinweis && A.hinweis("Die Werkstatt braucht den neuesten Bot-Stand (Owner: -update). Danach in der App aktualisieren."); return; }
+    if (!show && !wk()) { A.hinweis && A.hinweis("Die Werkstatt braucht den neuesten Bot-Stand (Owner: -update). Danach in der App aktualisieren."); return; }
     if (!document.getElementById("wkCss")) { var st = el("style"); st.id = "wkCss"; st.textContent = CSS; document.head.appendChild(st); }
-    S = { nr: nr, tab: "motor", vor: null, lokal: {}, lokalT: {}, queue: [], warte: null, zuletzt: "" };
+    S = { nr: nr, tab: "motor", vor: null, lokal: {}, lokalT: {}, queue: [], warte: null, zuletzt: "", show: show || null };
     root = el("div", "wk");
-    root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Werkstatt");
+    root.setAttribute("role", "dialog"); root.setAttribute("aria-label", show ? "Alle Autos" : "Werkstatt");
     root.innerHTML = '<div class="wk-top"><button type="button" id="wkZu" aria-label="Zurück">‹</button><div class="wk-t"></div><div class="wk-bank"></div></div>' +
       '<div class="wk-stage"><canvas></canvas><div class="wk-bonus"></div><div class="wk-cam"><button type="button" data-cam="dreiviertel">3/4</button><button type="button" data-cam="front">Front</button><button type="button" data-cam="seite">Seite</button><button type="button" data-cam="heck">Heck</button><button type="button" data-cam="rad">Rad</button></div>' +
       '<div class="wk-swap"><button type="button" class="wk-prev">‹</button><button type="button" class="wk-next">›</button></div><div class="wk-msg" style="display:none"></div><div class="wk-lade">3D wird geladen …</div></div>' +
@@ -297,5 +332,5 @@
   }
   window.addEventListener("popstate", function () { if (offen) schliessen(false); });
 
-  window.Werkstatt = { oeffnen: oeffnen, schliessen: function () { schliessen(true); }, istOffen: function () { return offen; }, aktualisiere: wirdAktuell, _archVon: archVon, _spec: spec };
+  window.Werkstatt = { oeffnen: oeffnen, showroom: showroom, schliessen: function () { schliessen(true); }, istOffen: function () { return offen; }, aktualisiere: wirdAktuell, _archVon: archVon, _spec: spec };
 })();
