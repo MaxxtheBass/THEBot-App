@@ -9,6 +9,10 @@ const LABELS = {
   "extras.js": "Statistik, Schicksal, Versicherung",
   "autos.js": "Autos und Sprit",
   "sync.js": "Datenabgleich",
+  "karten.js": "THEMÄN-Karten",
+  "kartenbild.js": "THEMÄN-Kartenbilder",
+  "kartenfiguren.js": "THEMÄN-Figuren",
+  "kartenschrift.js": "Schrift der Karten",
   "ki/index.js": "Kim (KI)",
 };
 const zaehle = (f) => fs.readFileSync(f, "utf8").split("\n").length - (fs.readFileSync(f, "utf8").endsWith("\n") ? 1 : 0);
